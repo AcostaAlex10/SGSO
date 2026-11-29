@@ -193,6 +193,7 @@ El trabajo sigue en `main`; los PR explican por qué el código quedó como qued
 | `claude/d06-resumenes` | D-06 (RF37): exportar los resúmenes de avance y materiales de una obra en CSV y PDF por impresión | PR #108 |
 | `claude/d07-celular` | D-07 parte 1 (RNF01): guion `movil.mjs` y arreglos de desborde, toque y diálogos en el celular | PR #110 |
 | `claude/traspaso-dependabot-111-113` | `TRASPASO.md` con el triaje de Dependabot #111 a #113 y D-07 parte 1 mergeado | PR #115 |
+| `claude/dependabot-ignorar-mayores` | Triaje de Dependabot #116 a #119: `dependabot.yml` ignora las mayores de React, `react-router` y `phpunit`; nuevos C-14 y C-15 | PR #120 |
 
 ### Dos cosas que no conviene repetir
 
