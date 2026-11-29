@@ -31,7 +31,7 @@ rama sin entrada es una rama que nadie va a saber para qué estaba.
 | Rama | Desde | Para qué | PR |
 |---|---|---|---|
 | `claude/app-android-capacitor` | `main` @ `893052e` (2026-11-15) | SGSO como aplicación Android con Capacitor, envolviendo el build de `FRONT/`: proyecto nativo, safe areas, botón atrás, ícono y splash. Sin ítem del plan todavía: lo define Alex (choca con RF41 y D-28, que dicen PWA) | PR #114 (borrador) |
-| `claude/dependabot-ignorar-mayores` | `main` @ `6e23715` (2026-11-29) | Triaje de Dependabot #116 a #119: `dependabot.yml` ignora las mayores de React, `react-router` y `phpunit`; nuevos C-14 y C-15 | — |
+| `claude/dependabot-ignorar-mayores` | `main` @ `6e23715` (2026-11-29) | Triaje de Dependabot #116 a #119: `dependabot.yml` ignora las mayores de React, `react-router` y `phpunit`; nuevos C-14 y C-15 | PR #120 |
 
 ### Reglas
 
