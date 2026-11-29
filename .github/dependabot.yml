@@ -21,6 +21,25 @@ updates:
       # solo PR. Las mayores quedan sueltas porque cada una hay que leerla.
       front-menores:
         update-types: [minor, patch]
+    ignore:
+      # Pasar a React 19 es un ítem del plan (C-14), no un PR de Dependabot:
+      # react y react-dom sueltos no arrancan (#104 y #106); react-router 8 pide
+      # React 19 y, con legacy-peer-deps, npm lo instala igual y el login no
+      # carga (#105 y #119); react-is 19 pasa el CI pero recharts no reconoce
+      # con él los elementos de React 18 (#113). Todos cerrados.
+      # Solo se ignoran las mayores; menores y parches siguen llegando.
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-is"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-router"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "Dependencias (front)"
 
@@ -33,6 +52,11 @@ updates:
     groups:
       back-menores:
         update-types: [minor, patch]
+    ignore:
+      # phpunit 13 pide PHP 8.4, y el CI y back/Dockerfile usan 8.3 (#111 y
+      # #117, cerrados). Subir PHP y phpunit es un ítem del plan.
+      - dependency-name: "phpunit/phpunit"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "Dependencias (back)"
 
