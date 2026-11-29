@@ -4,10 +4,10 @@ Este archivo existe porque las sesiones locales de Claude Code se pierden con
 cada corte de luz o reinicio brusco. **Lo que no está acá ni en el repositorio,
 se perdió.** Una sesión nueva empieza leyendo esto.
 
-- **Actualizado:** 2026-11-21, desde la sesión local: D-07 parte 1 mergeado (#110), triaje de Dependabot #111 a #113 y la aplicación Android en el PR #114, en borrador (sección 3). El 2026-11-03 el producto volvió
+- **Actualizado:** 2026-11-25, desde la sesión local: triaje de Dependabot #116 a #119, `dependabot.yml` ignora las mayores de React y phpunit, y nuevos C-14 y C-15 (sección 3). Antes, el 2026-11-21: D-07 parte 1 mergeado (#110), triaje #111 a #113 y la aplicación Android en el PR #114, en borrador. El 2026-11-03 el producto volvió
   a llamarse **SGSO** (Sistema de Gestión y Seguimiento Operativo de obras,
   DEC-01); el repositorio de GitHub también se renombró a `SGSO`
-- **Base:** `main` @ `0480e04` (2026-11-21, #112). **La base de Aiven se volvió a apagar** y se
+- **Base:** `main` @ `6e23715` (2026-11-29, #118). **La base de Aiven se volvió a apagar** y se
   encendió el 2026-11-04 (riesgo R-01): `/api/health` responde
   `{"status":"ok","db":"ok"}`. **La URL de producción ahora es
   `https://sgsos.vercel.app`**; la anterior sigue conectada. **Brevo ya funciona**: Alex
@@ -114,9 +114,10 @@ Programador**. Para no pisarse:
 |---|---|---|---|
 | D-07 parte 1 (RNF01, celular) | Nube | **Mergeado** en el #110 el 2026-11-14 (`893052e`): guion `movil.mjs` (212 comprobaciones, a mano) y arreglos; revisado por un agente distinto y con los hallazgos arreglados. Tablas anchas con scroll dentro de la tarjeta (decidido por Alex) | Teléfono real (PDF de D-06, cámara en Documentación, teclado con coma); RNF02 con una persona; decidir botones de 44 px en toda la app, texto chico del sidebar y restos de marca; sumar `movil.mjs` y `exportar.mjs` al CI (workflow) |
 | D-06 (RF37, resúmenes CSV y PDF) | Nube | **Mergeado** en el #108 el 2026-11-14, revisado por un agente distinto y con los hallazgos arreglados | Sumar `node scripts/pruebas/exportar.mjs` al CI (toca el workflow, pide a Alex); probar el PDF en el celular (D-07) |
-| B-03 (PR #99, migraciones versionadas) | Local | **Mergeado** el 2026-11-06 (`f39030d`); migraciones corridas en Aiven el 2026-11-07, sin cambios; el #23 se cerró | Decisión de Alex: si `migrar.php` se corre solo en el arranque de Render. Borrar la rama vieja `claude/migraciones-versionadas` (pide a Alex) |
+| B-03 (PR #99, migraciones versionadas) | Local | **Mergeado** el 2026-11-06 (`f39030d`); migraciones corridas en Aiven el 2026-11-07, sin cambios; el #23 se cerró | Decisión de Alex: si `migrar.php` se corre solo en el arranque de Render. La rama vieja `claude/migraciones-versionadas` se borró el 2026-11-25, con el visto bueno de Alex |
 | Triaje de Dependabot #100 a #106 | Nube | Hecho el 2026-11-14: #100 y #102 mergeados; #101, #103, #104, #105 y #106 cerrados | — |
-| Triaje de Dependabot #111 a #113 | Local | Hecho el 2026-11-21 con el visto bueno de Alex: #112 mergeado (`0480e04`); #111 y #113 cerrados con el motivo en cada uno (detalle en "PR abiertos") | Agrupar o ignorar las mayores de `react*` y `phpunit` en `.github/dependabot.yml`, para que no vuelvan a abrirse (pide a Alex) |
+| Triaje de Dependabot #111 a #113 | Local | Hecho el 2026-11-21 con el visto bueno de Alex: #112 mergeado (`0480e04`); #111 y #113 cerrados con el motivo en cada uno (detalle en "PR abiertos") | Hecho en el triaje del 2026-11-25: `dependabot.yml` ignora esas mayores |
+| Triaje de Dependabot #116 a #119 | Local | Hecho con el visto bueno de Alex: #117 y #119 cerrados el 2026-11-25; #116 (`0cc5304`) y #118 (`6e23715`) mergeados el 2026-11-29. `dependabot.yml` ignora las mayores de React, `react-router` y `phpunit` hasta hacer C-14 y C-15 | C-14 (React 19) y C-15 (PHP 8.4 y phpunit 13), cuando Alex los priorice |
 
 **Estado del repositorio al 2026-11-06** (revisado con `gh` y `origin/main`):
 `main` @ `eca5e8a` con CI en verde en los últimos cinco pushes. El único PR
@@ -179,8 +180,8 @@ Riesgo R-10 de `OPERACION.md` §8.
 
 ### PR abiertos
 
-Al 2026-11-21 están abiertos el #114 (aplicación Android, en borrador), que
-espera decisiones de Alex, y el de este traspaso. Los de Dependabot del 2026-11-09 y del 2026-11-16 ya
+Al 2026-11-25 están abiertos el #114 (aplicación Android, en borrador), que
+espera decisiones de Alex, y el de este traspaso. Los de Dependabot del 2026-11-09, del 2026-11-16 y del 2026-11-23 ya
 se resolvieron (tablas de abajo). El #99 (B-03) se mergeó el 2026-11-06 y el #23 se cerró sin
 mergear. Para la próxima migración, lo mismo que con B-03:
 
@@ -225,6 +226,20 @@ cerrados vuelven a abrirse con cada versión nueva hasta que se toque
 | #112 | Menores del front: `lucide-react` 1.72, `@vitejs/plugin-react` 6.3.0, `vite` 8.3.8 | Verde | **Mergeado** (`0480e04`). El #114 (Android) quedó en conflicto en `package-lock.json` y se resolvió con un merge de `main` (`cb3d69b`) |
 | #111 | `phpunit` 11.5.56 → 13.4.7 | Rojo | **Cerrado.** Es el mismo caso que el #101: PHPUnit 13 pide PHP ≥ 8.4.1 y usamos 8.3 |
 | #113 | `react-is` 18.3.1 → 19.3.1 | Verde | **Cerrado.** `react-is` tiene que tener la misma mayor que `react` (`STACK.md`), y `react` sigue en 18. El CI pasa porque nada lo importa directo, pero recharts lo usa para reconocer elementos de React, y la 19 no reconoce los de React 18. Va con la migración a React 19 |
+
+**Triaje de Dependabot (sesión local, 2026-11-25).** Los cuatro llegaron el
+2026-11-23. Alex dio el visto bueno. Para la trampa 20 se buscó en `FRONT/src`:
+`lucide-react` se importa en 19 archivos, y `recharts` y `tailwind-merge` en uno
+cada uno. El #116 y el #118 se pusieron al día con `main` antes de mergear,
+porque el ruleset lo pide. Para que las mayores no vuelvan a abrirse,
+`.github/dependabot.yml` las ignora; se quita el `ignore` al hacer C-14 o C-15.
+
+| PR | Qué sube | CI | Resultado |
+|---|---|---|---|
+| #116 | `phpstan` 2.3.5 → 2.3.7 | Verde | **Mergeado** (`0cc5304`) |
+| #118 | Menores del front: `lucide-react` 1.77.0, `recharts` 3.11.0, `tailwind-merge` 3.7.1 | Verde | **Mergeado** (`6e23715`) |
+| #117 | `phpunit` 11.5.56 → 13.4.8 | Rojo: `php-code-coverage` 14.5.2 pide PHP ≥ 8.4 | **Cerrado.** Mismo caso que el #101 y el #111. Va con C-15 |
+| #119 | `react-router` 7.18.4 → 8.5.2 | Rojo: Playwright, `page.fill` agotado a los 30 s | **Cerrado.** Pide `react` ≥ 19.2.7; `legacy-peer-deps` lo dejó instalar sobre React 18 y el login no carga. Va con C-14 |
 
 ### El informe de testing del Grupo 9
 
