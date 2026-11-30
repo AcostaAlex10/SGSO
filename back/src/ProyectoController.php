@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Sgso;
 
 use Sgso\Reglas\CicloDeVida;
-use Sgso\Reglas\Fecha;
 use Sgso\Reglas\Permisos;
+use Sgso\Reglas\ValidacionObra;
 
 
 /**
@@ -17,15 +17,6 @@ use Sgso\Reglas\Permisos;
  */
 final class ProyectoController
 {
-    private const CAMPOS_OBLIGATORIOS = [
-        'nombre',
-        'tipo',
-        'ubicacion',
-        'encargado',
-        'fechaInicio',
-        'presupuesto',
-    ];
-
     /**
      * Cancelar es el unico cambio de estado que hace una persona a mano. El
      * resto los mueve el sistema: AvanceController con los avances fisicos e
@@ -192,22 +183,8 @@ final class ProyectoController
      */
     private function validar(array $datos): array
     {
-        $errores = [];
-
-        foreach (self::CAMPOS_OBLIGATORIOS as $campo) {
-            if (!isset($datos[$campo]) || trim((string) $datos[$campo]) === '') {
-                $errores[$campo] = 'Obligatorio';
-            }
-        }
-
-        // Sin trim: el repositorio guarda el valor tal cual, sin recortar.
-        if (!isset($errores['fechaInicio']) && !Fecha::esValida((string) $datos['fechaInicio'])) {
-            $errores['fechaInicio'] = 'Formato esperado: YYYY-MM-DD';
-        }
-
-        if (isset($datos['presupuesto']) && trim((string) $datos['presupuesto']) !== '' && !is_numeric($datos['presupuesto'])) {
-            $errores['presupuesto'] = 'Debe ser un número';
-        }
+        // Obligatorios, fecha, presupuesto y largos: reglas compartidas con la importacion.
+        $errores = ValidacionObra::errores($datos);
 
         // La ubicacion debe corresponder a un lugar real (OpenStreetMap).
         // Solo si no falto como obligatoria.

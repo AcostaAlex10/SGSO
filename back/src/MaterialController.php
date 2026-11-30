@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sgso;
 
 use PDO;
+use Sgso\Reglas\ValidacionMaterial;
 
 /**
  * Catalogo global de materiales (RF04). No depende de una obra: es la lista
@@ -29,9 +30,7 @@ final class MaterialController
         $nombre = trim((string) ($datos['nombre'] ?? ''));
         $unidad = trim((string) ($datos['unidad'] ?? ''));
 
-        $errores = [];
-        if ($nombre === '') { $errores['nombre'] = 'Obligatorio'; }
-        if ($unidad === '') { $errores['unidad'] = 'Obligatorio'; }
+        $errores = ValidacionMaterial::errores(['nombre' => $nombre, 'unidad' => $unidad]);
         if (!empty($errores)) { $this->json(422, ['errors' => $errores]); return; }
 
         $stmt = $this->db->prepare('SELECT id_material FROM material WHERE LOWER(nombre) = LOWER(?)');

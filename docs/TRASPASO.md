@@ -118,6 +118,7 @@ Programador**. Para no pisarse:
 | Triaje de Dependabot #100 a #106 | Nube | Hecho el 2026-11-14: #100 y #102 mergeados; #101, #103, #104, #105 y #106 cerrados | — |
 | Triaje de Dependabot #111 a #113 | Local | Hecho el 2026-11-21 con el visto bueno de Alex: #112 mergeado (`0480e04`); #111 y #113 cerrados con el motivo en cada uno (detalle en "PR abiertos") | Hecho en el triaje del 2026-11-25: `dependabot.yml` ignora esas mayores |
 | Triaje de Dependabot #116 a #119 | Local | Hecho con el visto bueno de Alex: #117 y #119 cerrados el 2026-11-25; #116 (`0cc5304`) y #118 (`6e23715`) mergeados el 2026-11-29. `dependabot.yml` ignora las mayores de React, `react-router` y `phpunit` hasta hacer C-14 y C-15 | C-14 (React 19) y C-15 (PHP 8.4 y phpunit 13), cuando Alex los priorice |
+| E-02 (RF38, carga inicial), base | Local | **En curso** desde el 2026-11-30 en `claude/e02-importacion-inicial`: importador de CSV con datos inventados. Proveedores y alta de cliente quedan afuera (no hay tabla de proveedores hasta D-19; el cliente espera E-01 y DEC-02) | Criterios de aceptación y preguntas para Alex |
 
 **Estado del repositorio al 2026-11-06** (revisado con `gh` y `origin/main`):
 `main` @ `eca5e8a` con CI en verde en los últimos cinco pushes. El único PR

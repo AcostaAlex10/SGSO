@@ -6,7 +6,8 @@ import { Label } from "./ui/label";
 import { Badge } from "./ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
-import { Package, Plus, Trash2, AlertTriangle, Pencil } from "lucide-react";
+import ImportarCsvDialog from "./ImportarCsvDialog";
+import { Package, Upload, Plus, Trash2, AlertTriangle, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import {
   listarProyectos, listarCatalogoMateriales, listarMaterialesObra,
@@ -35,6 +36,7 @@ export default function MaterialesPage() {
   // Foco: al cancelar o cerrar con Escape vuelve al botón que abrió el diálogo.
   const volverAlBoton = useRef<string | null>(null);
   const gestiona = puedeGestionarObras();
+  const [importando, setImportando] = useState(false);
   const registra = puedeRegistrarAvance();
 
   useEffect(() => {
@@ -143,9 +145,16 @@ export default function MaterialesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold text-foreground flex items-center gap-2"><Package className="w-7 h-7" /> Gestión de Materiales</h2>
-        <p className="text-muted-foreground mt-2">Asignación y consumo de materiales por obra, con alerta de exceso.</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-3xl font-bold text-foreground flex items-center gap-2"><Package className="w-7 h-7" /> Gestión de Materiales</h2>
+          <p className="text-muted-foreground mt-2">Asignación y consumo de materiales por obra, con alerta de exceso.</p>
+        </div>
+        {gestiona && (
+          <Button variant="outline" className="gap-2" onClick={() => setImportando(true)}>
+            <Upload className="w-4 h-4" /> Importar CSV
+          </Button>
+        )}
       </div>
 
       <Card><CardContent className="pt-6">
@@ -245,6 +254,13 @@ export default function MaterialesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {gestiona && (
+        <ImportarCsvDialog
+          tipo="materiales" abierto={importando} onCerrar={() => setImportando(false)}
+          onImportado={() => { listarCatalogoMateriales().then(setCatalogo).catch(() => {}); }}
+        />
+      )}
     </div>
   );
 }
