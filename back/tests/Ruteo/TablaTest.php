@@ -56,6 +56,8 @@ final class TablaTest extends TestCase
             ['GET', '/usuarios', Permisos::ADMIN],
             ['PUT', '/usuarios/{id}', Permisos::ADMIN],
             ['POST', '/materiales', Permisos::GESTION_OBRA],
+            ['POST', '/importaciones/obras', Permisos::GESTION_OBRA],
+            ['POST', '/importaciones/materiales', Permisos::GESTION_OBRA],
 
             ['PUT', '/planificacion/avance/{id}', Permisos::AVANCE],
             ['DELETE', '/planificacion/avance/{id}', Permisos::AVANCE],
@@ -198,7 +200,7 @@ final class TablaTest extends TestCase
     {
         // No es una prueba de calidad: es un recordatorio. Si alguien agrega o
         // saca un endpoint, tiene que pasar por aca y por las guardas.
-        self::assertCount(121, Tabla::rutas());
+        self::assertCount(123, Tabla::rutas());
     }
 
     /**

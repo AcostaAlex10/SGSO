@@ -54,6 +54,9 @@ final class Tabla
             new Ruta('GET', '/materiales', null, false, 'materiales.listar'),
             new Ruta('POST', '/materiales', Permisos::GESTION_OBRA, false, 'materiales.crear'),
 
+            new Ruta('POST', '/importaciones/obras', Permisos::GESTION_OBRA, false, 'importaciones.obras'),
+            new Ruta('POST', '/importaciones/materiales', Permisos::GESTION_OBRA, false, 'importaciones.materiales'),
+
             new Ruta('GET', '/planificacion', null, false, 'error.falta.planificacion'),
             new Ruta('POST', '/planificacion', null, false, 'error.falta.planificacion'),
             new Ruta('PUT', '/planificacion', null, false, 'error.falta.planificacion'),

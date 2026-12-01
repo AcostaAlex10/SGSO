@@ -31,6 +31,7 @@ rama sin entrada es una rama que nadie va a saber para qué estaba.
 | Rama | Desde | Para qué | PR |
 |---|---|---|---|
 | `claude/app-android-capacitor` | `main` @ `893052e` (2026-11-15) | SGSO como aplicación Android con Capacitor, envolviendo el build de `FRONT/`: proyecto nativo, safe areas, botón atrás, ícono y splash. Sin ítem del plan todavía: lo define Alex (choca con RF41 y D-28, que dicen PWA) | PR #114 (borrador) |
+| `claude/e02-importacion-inicial` | `main` @ `d061dac` (2026-11-30) | E-02 (RF38) en su base: importar obras y materiales desde CSV | PR #123 |
 
 ### Reglas
 

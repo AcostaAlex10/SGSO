@@ -22,6 +22,7 @@ use Sgso\InactividadController;
 use Sgso\IncidenciaController;
 use Sgso\ItemExcedenteController;
 use Sgso\MaquinariaController;
+use Sgso\ImportacionController;
 use Sgso\MaterialController;
 use Sgso\MaterialObraController;
 use Sgso\MySqlProyectoRepository;
@@ -130,6 +131,7 @@ $asistencia = new AsistenciaController($db);
 $incidencia = new IncidenciaController($db);
 $material = new MaterialController($db);
 $materialObra = new MaterialObraController($db);
+$importacion = new ImportacionController($db);
 $documento = new DocumentoController($db);
 $reporte = new ReporteController($db);
 $inactividad = new InactividadController($db);
@@ -192,6 +194,9 @@ $manejadores = [
     // Catalogo de materiales (RF04)
     'materiales.listar' => fn (array $p, ?array $u) => $material->listar(),
     'materiales.crear' => fn (array $p, ?array $u) => $material->crear(leerCuerpoJson()),
+    // Importacion inicial desde CSV (E-02)
+    'importaciones.obras' => fn (array $p, ?array $u) => $importacion->obras(leerCuerpoJson()),
+    'importaciones.materiales' => fn (array $p, ?array $u) => $importacion->materiales(leerCuerpoJson()),
 
     // Planificacion, etapas y avances
     'planificacion.actualizar' => fn (array $p, ?array $u) => $planificacion->actualizar($p['id'], leerCuerpoJson()),

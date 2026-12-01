@@ -725,6 +725,62 @@ function fechaValida(s: string): boolean {
 }
 
 /**
+ * Clave para detectar repetidos: minusculas, sin tildes ni dieresis, enie como n.
+ * Misma regla que `Sgso\Reglas\ClaveDeComparacion` en el backend.
+ */
+function claveDeComparacion(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/** Texto o numero valen como texto; cualquier otra cosa (null, bool, arreglo, objeto) es vacio. */
+function celda(v: unknown): string {
+  if (typeof v === "string") return v.trim();
+  if (typeof v === "number") return String(v);
+  return "";
+}
+
+/** Como `celda`, pero sin recortar: el alta y la edicion manual de obra miden el largo del valor tal cual llega, como la API. */
+function crudo(v: unknown): string {
+  return typeof v === "string" ? v : celda(v);
+}
+
+/**
+ * Misma regla que `ValidacionObra` en PHP: `-?\d+(\.\d+)?` y que entre en
+ * DECIMAL(15,2) (hasta 13 enteros y 2 decimales). `null` si esta bien.
+ */
+function errorDePresupuesto(valor: string): string | null {
+  const m = /^-?(\d+)(?:\.(\d+))?$/.exec(valor);
+  if (!m) return "Debe ser un número";
+  if (m[1].replace(/^0+/, "").length > 13 || (m[2] ?? "").length > 2) {
+    return "Fuera de rango: hasta 13 dígitos enteros y 2 decimales";
+  }
+  return null;
+}
+
+const LARGOS_OBRA: Record<string, number> = { nombre: 150, tipo: 100, ubicacion: 255, encargado: 150 };
+const LARGOS_MATERIAL: Record<string, number> = { nombre: 120, unidad: 30 };
+const COLUMNAS_OBRA = ["nombre", "tipo", "ubicacion", "encargado", "fechaInicio", "presupuesto"];
+
+/** Un error por campo, en el orden del contrato; mismas reglas y textos que `Sgso\Reglas\ValidacionObra`. */
+function erroresObra(datos: Record<string, string>): Record<string, string> {
+  const errores: Record<string, string> = {};
+  for (const c of COLUMNAS_OBRA) {
+    const v = datos[c] ?? "";
+    if (v.trim() === "") errores[c] = "Obligatorio";
+    else if (c === "fechaInicio") {
+      if (!fechaValida(v)) errores[c] = "Formato esperado: YYYY-MM-DD";
+    } else if (c === "presupuesto") {
+      const e = errorDePresupuesto(v.trim());
+      if (e) errores[c] = e;
+    }
+    if (!errores[c] && LARGOS_OBRA[c] !== undefined && Array.from(v).length > LARGOS_OBRA[c]) {
+      errores[c] = `Máximo ${LARGOS_OBRA[c]} caracteres`;
+    }
+  }
+  return errores;
+}
+
+/**
  * Valida un rango de fechas como lo hace el backend: formato ISO en las dos y
  * el fin nunca antes del inicio. El simulador tiene que rechazar lo mismo que
  * PHP, o la demo acepta datos que el sistema real no.
@@ -929,6 +985,11 @@ async function despachar(ruta: string, opciones: RequestInit): Promise<Response>
       if (veto) return veto;
       const nombre = texto(cuerpo.nombre);
       if (!nombre) return json(422, { errors: { nombre: "Obligatorio" } });
+      const largosMal: Record<string, string> = {};
+      for (const [c, max] of Object.entries(LARGOS_MATERIAL)) {
+        if (Array.from(texto(cuerpo[c])).length > max) largosMal[c] = `Máximo ${max} caracteres`;
+      }
+      if (Object.keys(largosMal).length) return json(422, { errors: largosMal });
       if (db.materiales.some((m) => String(m.nombre).toLowerCase() === nombre.toLowerCase())) {
         return json(409, { error: "El material ya existe" });
       }
@@ -941,6 +1002,86 @@ async function despachar(ruta: string, opciones: RequestInit): Promise<Response>
       guardar();
       return creado(nuevo);
     }
+  }
+
+  // ----- /importaciones (RF38): mismo contrato y reglas que ImportacionController.
+  // Todo o nada, se informan todos los errores, sin geocodificar y con fecha pasada permitida.
+  if (s[0] === "importaciones" && s.length === 2 && metodo === "POST" && (s[1] === "obras" || s[1] === "materiales")) {
+    const veto = exige(ROLES_GESTION_OBRA);
+    if (veto) return veto;
+    const esObra = s[1] === "obras";
+    const filas = Array.isArray(cuerpo.filas) ? (cuerpo.filas as unknown[]) : [];
+    const rechazo = (errores: { fila: number | null; columna: string | null; mensaje: string }[]) =>
+      json(422, {
+        error: `No se importó nada: hay ${errores.length} ${errores.length === 1 ? "error" : "errores"}`,
+        errores,
+      });
+    if (filas.length === 0) return rechazo([{ fila: null, columna: null, mensaje: "El archivo no tiene filas para importar" }]);
+    if (filas.length > 500) {
+      return rechazo([{ fila: null, columna: null, mensaje: "El archivo tiene más de 500 filas. Partilo en varios" }]);
+    }
+    const columnas = esObra ? COLUMNAS_OBRA : ["nombre", "unidad"];
+    const errores: { fila: number | null; columna: string | null; mensaje: string }[] = [];
+    const vistas = new Map<string, number>();
+    const limpias: Record<string, string>[] = [];
+    filas.forEach((bruta, i) => {
+      const n = i + 1;
+      const f = (bruta && typeof bruta === "object" ? bruta : {}) as Record<string, unknown>;
+      const fila: Record<string, string> = {};
+      for (const c of columnas) fila[c] = celda(f[c]);
+      let malos: Record<string, string>;
+      if (esObra) malos = erroresObra(fila);
+      else {
+        malos = {};
+        for (const [c, max] of Object.entries(LARGOS_MATERIAL)) {
+          if (!fila[c]) malos[c] = "Obligatorio";
+          else if (Array.from(fila[c]).length > max) malos[c] = `Máximo ${max} caracteres`;
+        }
+      }
+      for (const c of columnas) if (malos[c]) errores.push({ fila: n, columna: c, mensaje: malos[c] });
+      if (malos.nombre || (esObra && malos.ubicacion)) return;
+      const clave = esObra
+        ? `${claveDeComparacion(fila.nombre)}\0${claveDeComparacion(fila.ubicacion)}`
+        : claveDeComparacion(fila.nombre);
+      const primera = vistas.get(clave);
+      if (primera !== undefined) {
+        errores.push({ fila: n, columna: "nombre", mensaje: `Repetido: es igual a la fila ${primera}` });
+        return;
+      }
+      vistas.set(clave, n);
+      const existe = esObra
+        ? db.proyectos.some(
+            (p) =>
+              claveDeComparacion(String(p.nombre)) === claveDeComparacion(fila.nombre) &&
+              claveDeComparacion(String(p.ubicacion)) === claveDeComparacion(fila.ubicacion)
+          )
+        : db.materiales.some((m) => claveDeComparacion(String(m.nombre)) === claveDeComparacion(fila.nombre));
+      if (existe) {
+        errores.push({
+          fila: n, columna: "nombre",
+          mensaje: esObra ? "Obra ya existente" : "Ya existe un material con ese nombre",
+        });
+        return;
+      }
+      if (Object.keys(malos).length === 0) limpias.push(fila);
+    });
+    if (errores.length) return rechazo(errores);
+    for (const fila of limpias) {
+      if (esObra) {
+        db.proyectos.push({
+          id: String(proximoId(db.proyectos, "id")),
+          ...fila,
+          // Igual que el alta: toda obra arranca creada y en 0 %.
+          estado: "creada",
+          avance: 0,
+          presupuesto: num(fila.presupuesto),
+        });
+      } else {
+        db.materiales.push({ id_material: proximoId(db.materiales, "id_material"), nombre: fila.nombre, unidad: fila.unidad });
+      }
+    }
+    guardar();
+    return creado({ creadas: limpias.length });
   }
 
   // ----- /reportes (RF17/RF21)
@@ -1488,15 +1629,16 @@ async function despachar(ruta: string, opciones: RequestInit): Promise<Response>
     if (metodo === "POST" && s.length === 1) {
       const veto = exige(ROLES_GESTION_OBRA);
       if (veto) return veto;
-      const errores: Record<string, string> = {};
-      for (const campo of ["nombre", "tipo", "ubicacion", "encargado", "fechaInicio"]) {
-        if (!texto(cuerpo[campo])) errores[campo] = "Obligatorio";
-      }
-      // Sin recortar: la API valida la fecha de inicio sin trim.
-      if (!errores.fechaInicio && !fechaValida(String(cuerpo.fechaInicio))) {
-        errores.fechaInicio = "Formato esperado: YYYY-MM-DD";
-      }
-      if (!num(cuerpo.presupuesto)) errores.presupuesto = "Obligatorio";
+      // Mismas reglas que ProyectoController::validar() (ValidacionObra). La fecha
+      // se valida sin recortar, como la API.
+      const errores = erroresObra({
+        nombre: crudo(cuerpo.nombre),
+        tipo: crudo(cuerpo.tipo),
+        ubicacion: crudo(cuerpo.ubicacion),
+        encargado: crudo(cuerpo.encargado),
+        fechaInicio: typeof cuerpo.fechaInicio === "string" ? cuerpo.fechaInicio : "",
+        presupuesto: celda(cuerpo.presupuesto),
+      });
       if (Object.keys(errores).length) return json(422, { errors: errores });
       const duplicado = db.proyectos.some(
         (p) =>
@@ -1560,6 +1702,18 @@ async function despachar(ruta: string, opciones: RequestInit): Promise<Response>
             return json(422, { errors: { fechaInicio: "Formato esperado: YYYY-MM-DD" } });
           }
         }
+        const malosPut: Record<string, string> = {};
+        for (const [campo, max] of Object.entries(LARGOS_OBRA)) {
+          if (cuerpo[campo] !== undefined && Array.from(crudo(cuerpo[campo])).length > max) {
+            malosPut[campo] = `Máximo ${max} caracteres`;
+          }
+        }
+        if (cuerpo.presupuesto !== undefined) {
+          const p = celda(cuerpo.presupuesto);
+          const e = p === "" ? "Obligatorio" : errorDePresupuesto(p);
+          if (e) malosPut.presupuesto = e;
+        }
+        if (Object.keys(malosPut).length) return json(422, { errors: malosPut });
         for (const campo of ["nombre", "tipo", "ubicacion", "encargado", "fechaInicio", "estado"]) {
           if (cuerpo[campo] === undefined) continue;
           // Un estado vacio no es un cambio y no puede escribirse: dejaria la

@@ -7,7 +7,8 @@ import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Badge } from "./ui/badge";
-import { Plus, Search, Edit, Trash2, MapPin, Calendar, User, ArrowRight } from "lucide-react";
+import ImportarCsvDialog from "./ImportarCsvDialog";
+import { Plus, Upload, Search, Edit, Trash2, MapPin, Calendar, User, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import {
   listarProyectos, crearProyecto, actualizarProyecto, eliminarProyecto,
@@ -61,6 +62,7 @@ export default function ProyectosPage() {
 
   // Permisos del usuario logueado (RF19/RF20).
   const gestiona = puedeGestionarObras();
+  const [importando, setImportando] = useState(false);
   const verCostos = puedeVerCostos();
 
   // Estado con el que se abrio la edicion, para saber si la obra admite
@@ -200,9 +202,14 @@ export default function ProyectosPage() {
           <p className="text-muted-foreground mt-2">Registrar, modificar y organizar proyectos de obra</p>
         </div>
         {gestiona && (
-          <Button className="gap-2" onClick={abrirNuevo}>
-            <Plus className="w-4 h-4" /> Nuevo Proyecto
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" className="gap-2" onClick={() => setImportando(true)}>
+              <Upload className="w-4 h-4" /> Importar CSV
+            </Button>
+            <Button className="gap-2" onClick={abrirNuevo}>
+              <Plus className="w-4 h-4" /> Nuevo Proyecto
+            </Button>
+          </div>
         )}
       </div>
 
@@ -380,6 +387,10 @@ export default function ProyectosPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {gestiona && (
+        <ImportarCsvDialog tipo="obras" abierto={importando} onCerrar={() => setImportando(false)} onImportado={cargar} />
+      )}
     </div>
   );
 }
