@@ -22,22 +22,9 @@ updates:
       front-menores:
         update-types: [minor, patch]
     ignore:
-      # Pasar a React 19 es un ítem del plan (C-14), no un PR de Dependabot:
-      # react y react-dom sueltos no arrancan (#104 y #106); react-router 8 pide
-      # React 19 y, con legacy-peer-deps, npm lo instala igual y el login no
-      # carga (#105 y #119); react-is 19 pasa el CI pero recharts no reconoce
-      # con él los elementos de React 18 (#113). Todos cerrados.
+      # react-router 8 es la parte 2 de C-14: el front ya corre en React 19,
+      # pero esa mayor se sube a mano, con el login probado (#105 y #119).
       # Solo se ignoran las mayores; menores y parches siguen llegando.
-      - dependency-name: "react"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "react-dom"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "react-is"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@types/react"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@types/react-dom"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "react-router"
         update-types: ["version-update:semver-major"]
     commit-message:

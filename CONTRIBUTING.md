@@ -31,8 +31,7 @@ rama sin entrada es una rama que nadie va a saber para qué estaba.
 | Rama | Desde | Para qué | PR |
 |---|---|---|---|
 | `claude/app-android-capacitor` | `main` @ `893052e` (2026-11-15) | SGSO como aplicación Android con Capacitor, envolviendo el build de `FRONT/`: proyecto nativo, safe areas, botón atrás, ícono y splash. Sin ítem del plan todavía: lo define Alex (choca con RF41 y D-28, que dicen PWA) | PR #114 (borrador) |
-| `claude/e02-importacion-inicial` | `main` @ `d061dac` (2026-11-30) | E-02 (RF38) en su base: importar obras y materiales desde CSV | PR #123 |
-| `claude/dependabot-ignorar-mayores` | `main` @ `6e23715` (2026-11-29) | Triaje de Dependabot #116 a #119: `dependabot.yml` ignora las mayores de React, `react-router` y `phpunit`; nuevos C-14 y C-15 | PR #120 |
+| `claude/c14-react-19` | `main` @ `94e2796` (2026-11-30) | C-14 parte 1: `react`, `react-dom`, `react-is` y sus tipos a 19, con `react-router` todavía en 7 (la 8 va en un PR aparte) | PR pendiente |
 
 ### Reglas
 
@@ -195,6 +194,8 @@ El trabajo sigue en `main`; los PR explican por qué el código quedó como qued
 | `claude/d06-resumenes` | D-06 (RF37): exportar los resúmenes de avance y materiales de una obra en CSV y PDF por impresión | PR #108 |
 | `claude/d07-celular` | D-07 parte 1 (RNF01): guion `movil.mjs` y arreglos de desborde, toque y diálogos en el celular | PR #110 |
 | `claude/traspaso-dependabot-111-113` | `TRASPASO.md` con el triaje de Dependabot #111 a #113 y D-07 parte 1 mergeado | PR #115 |
+| `claude/dependabot-ignorar-mayores` | Triaje de Dependabot #116 a #119: `dependabot.yml` ignora las mayores de React, `react-router` y `phpunit`; nuevos C-14 y C-15 | PR #120 |
+| `claude/e02-importacion-inicial` | E-02 (RF38) en su base: importar obras y materiales desde CSV | PR #123 |
 
 ### Dos cosas que no conviene repetir
 
