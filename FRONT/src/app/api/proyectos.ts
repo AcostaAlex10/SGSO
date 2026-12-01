@@ -1,6 +1,7 @@
 // Cliente de API para Proyectos (RF01) y la informacion por obra (RF02:
 // planificacion y avances). Usa apiFetch, que agrega el token y la URL base.
 import { apiFetch } from "../auth/api";
+import type { ErrorImportacion, FilaObra, FilaMaterial } from "../importar";
 
 export interface Proyecto {
   id: string;
@@ -166,6 +167,13 @@ export interface ItemExcedente {
 /** Un error de la API. Si fue un 422, `errores` trae el mensaje de cada campo. */
 export class ErrorDeApi extends Error {
   constructor(mensaje: string, readonly errores?: Record<string, string>) {
+    super(mensaje);
+  }
+}
+
+/** Un 422 de la importación (RF38): trae todos los errores del archivo, no solo el primero. */
+export class ErrorDeImportacion extends Error {
+  constructor(mensaje: string, readonly errores: ErrorImportacion[]) {
     super(mensaje);
   }
 }
@@ -575,3 +583,15 @@ export async function actualizarUsuario(
 ): Promise<Usuario> {
   return parse(await apiFetch(`/usuarios/${id}`, { method: "PUT", body: JSON.stringify(datos) }));
 }
+
+// ---------- Importación desde CSV (RF38) ----------
+async function importar(ruta: string, filas: unknown[]): Promise<{ creadas: number }> {
+  const res = await apiFetch(ruta, { method: "POST", body: JSON.stringify({ filas }) });
+  if (res.status === 422) {
+    const d = (await res.json().catch(() => ({}))) as { error?: string; errores?: ErrorImportacion[] };
+    throw new ErrorDeImportacion(d.error ?? "No se importó nada", Array.isArray(d.errores) ? d.errores : []);
+  }
+  return parse(res);
+}
+export const importarObras = (filas: FilaObra[]) => importar("/importaciones/obras", filas);
+export const importarMateriales = (filas: FilaMaterial[]) => importar("/importaciones/materiales", filas);
