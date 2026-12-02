@@ -9,7 +9,7 @@ Qué usa el sistema hoy, con las versiones de los lockfiles. Actualizado el
 |---|---|
 | Base | React 19.3.1 y TypeScript 7.0.2 (TypeScript solo verifica tipos: no compila) |
 | Build | Vite 8.3.8 (rolldown) con `@vitejs/plugin-react` 6.3.0, sobre Node 24 |
-| Rutas | React Router 7.18.4: rutas normales en Vercel, con `#` en la demo |
+| Rutas | React Router 7.18.7: rutas normales en Vercel, con `#` en la demo |
 | Estilos | Tailwind CSS 4.3.5 y `tw-animate-css` |
 | Componentes | shadcn/ui (11 primitivos en `src/app/components/ui/`) sobre Radix UI: `checkbox`, `dialog`, `label`, `select` y `slot`; más `class-variance-authority`, `clsx` y `tailwind-merge` |
 | Íconos | `lucide-react` 1.77.0 |
