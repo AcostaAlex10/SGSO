@@ -4,10 +4,10 @@ Este archivo existe porque las sesiones locales de Claude Code se pierden con
 cada corte de luz o reinicio brusco. **Lo que no está acá ni en el repositorio,
 se perdió.** Una sesión nueva empieza leyendo esto.
 
-- **Actualizado:** 2026-11-25, desde la sesión local: triaje de Dependabot #116 a #119, `dependabot.yml` ignora las mayores de React y phpunit, y nuevos C-14 y C-15 (sección 3). Antes, el 2026-11-21: D-07 parte 1 mergeado (#110), triaje #111 a #113 y la aplicación Android en el PR #114, en borrador. El 2026-11-03 el producto volvió
+- **Actualizado:** 2026-11-30, desde la sesión local: E-02 mergeado (#123) y C-14 parte 1 (React 19) en curso (sección 3). El 2026-11-25: triaje de Dependabot #116 a #119 y nuevos C-14 y C-15. Antes, el 2026-11-21: D-07 parte 1 mergeado (#110), triaje #111 a #113 y la aplicación Android en el PR #114, en borrador. El 2026-11-03 el producto volvió
   a llamarse **SGSO** (Sistema de Gestión y Seguimiento Operativo de obras,
   DEC-01); el repositorio de GitHub también se renombró a `SGSO`
-- **Base:** `main` @ `6e23715` (2026-11-29, #118). **La base de Aiven se volvió a apagar** y se
+- **Base:** `main` @ `94e2796` (2026-11-30, #123). **La base de Aiven se volvió a apagar** y se
   encendió el 2026-11-04 (riesgo R-01): `/api/health` responde
   `{"status":"ok","db":"ok"}`. **La URL de producción ahora es
   `https://sgsos.vercel.app`**; la anterior sigue conectada. **Brevo ya funciona**: Alex
@@ -117,8 +117,9 @@ Programador**. Para no pisarse:
 | B-03 (PR #99, migraciones versionadas) | Local | **Mergeado** el 2026-11-06 (`f39030d`); migraciones corridas en Aiven el 2026-11-07, sin cambios; el #23 se cerró | Decisión de Alex: si `migrar.php` se corre solo en el arranque de Render. La rama vieja `claude/migraciones-versionadas` se borró el 2026-11-25, con el visto bueno de Alex |
 | Triaje de Dependabot #100 a #106 | Nube | Hecho el 2026-11-14: #100 y #102 mergeados; #101, #103, #104, #105 y #106 cerrados | — |
 | Triaje de Dependabot #111 a #113 | Local | Hecho el 2026-11-21 con el visto bueno de Alex: #112 mergeado (`0480e04`); #111 y #113 cerrados con el motivo en cada uno (detalle en "PR abiertos") | Hecho en el triaje del 2026-11-25: `dependabot.yml` ignora esas mayores |
-| Triaje de Dependabot #116 a #119 | Local | Hecho con el visto bueno de Alex: #117 y #119 cerrados el 2026-11-25; #116 (`0cc5304`) y #118 (`6e23715`) mergeados el 2026-11-29. `dependabot.yml` ignora las mayores de React, `react-router` y `phpunit` hasta hacer C-14 y C-15 | C-14 (React 19) y C-15 (PHP 8.4 y phpunit 13), cuando Alex los priorice |
-| E-02 (RF38, carga inicial), base | Local | **En curso** desde el 2026-11-30 en `claude/e02-importacion-inicial`: importador de CSV con datos inventados. Proveedores y alta de cliente quedan afuera (no hay tabla de proveedores hasta D-19; el cliente espera E-01 y DEC-02) | PR #123 abierto el 2026-11-30: revisado en tres rondas y probado en la demo (52 de 52); la integración la corre el CI. Espera el visto bueno de Alex |
+| Triaje de Dependabot #116 a #119 | Local | Hecho con el visto bueno de Alex: #117 y #119 cerrados el 2026-11-25; #116 (`0cc5304`) y #118 (`6e23715`) mergeados el 2026-11-29. `dependabot.yml` ignora las mayores de React, `react-router` y `phpunit` hasta hacer C-14 y C-15; desde C-14 parte 1 ya no ignora las de React | C-14 (React 19) y C-15 (PHP 8.4 y phpunit 13), cuando Alex los priorice |
+| E-02 (RF38, carga inicial), base | Local | **Mergeado** en el #123 el 2026-11-30 (`94e2796`), con el visto bueno de Alex: importador de CSV de obras y materiales, todo o nada, revisado en tres rondas, demo 52 de 52 y CI en verde con la integración contra MySQL | Proveedores (D-19) y alta de cliente (E-01, DEC-02) |
+| C-14 (React 19), parte 1 | Local | **En curso** desde el 2026-11-30 en `claude/c14-react-19`, con el visto bueno de Alex: `react`, `react-dom`, `react-is` y sus tipos a 19, `react-router` sigue en 7. PR #124 abierto el 2026-11-30: revisado y probado (suites de la demo, cuatro roles, recharts), espera el visto bueno de Alex | Parte 2: `react-router` 8, en otro PR |
 
 **Estado del repositorio al 2026-11-06** (revisado con `gh` y `origin/main`):
 `main` @ `eca5e8a` con CI en verde en los últimos cinco pushes. El único PR
@@ -226,14 +227,14 @@ cerrados vuelven a abrirse con cada versión nueva hasta que se toque
 |---|---|---|---|
 | #112 | Menores del front: `lucide-react` 1.72, `@vitejs/plugin-react` 6.3.0, `vite` 8.3.8 | Verde | **Mergeado** (`0480e04`). El #114 (Android) quedó en conflicto en `package-lock.json` y se resolvió con un merge de `main` (`cb3d69b`) |
 | #111 | `phpunit` 11.5.56 → 13.4.7 | Rojo | **Cerrado.** Es el mismo caso que el #101: PHPUnit 13 pide PHP ≥ 8.4.1 y usamos 8.3 |
-| #113 | `react-is` 18.3.1 → 19.3.1 | Verde | **Cerrado.** `react-is` tiene que tener la misma mayor que `react` (`STACK.md`), y `react` sigue en 18. El CI pasa porque nada lo importa directo, pero recharts lo usa para reconocer elementos de React, y la 19 no reconoce los de React 18. Va con la migración a React 19 |
+| #113 | `react-is` 18.3.1 → 19.3.1 | Verde | **Cerrado.** `react-is` tiene que tener la misma mayor que `react` (`STACK.md`), y `react` sigue en 18. El CI pasa porque nada lo importa directo, pero recharts lo usa para reconocer elementos de React, y la 19 no reconoce los de React 18. Va con la migración a React 19: resuelto en C-14 parte 1, que sube los dos a 19.3.1 |
 
 **Triaje de Dependabot (sesión local, 2026-11-25).** Los cuatro llegaron el
 2026-11-23. Alex dio el visto bueno. Para la trampa 20 se buscó en `FRONT/src`:
 `lucide-react` se importa en 19 archivos, y `recharts` y `tailwind-merge` en uno
 cada uno. El #116 y el #118 se pusieron al día con `main` antes de mergear,
 porque el ruleset lo pide. Para que las mayores no vuelvan a abrirse,
-`.github/dependabot.yml` las ignora; se quita el `ignore` al hacer C-14 o C-15.
+`.github/dependabot.yml` las ignora; se quita el `ignore` al hacer C-14 o C-15 (los de React se quitaron en C-14 parte 1; el de react-router queda hasta la parte 2).
 
 | PR | Qué sube | CI | Resultado |
 |---|---|---|---|

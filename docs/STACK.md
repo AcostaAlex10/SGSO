@@ -1,19 +1,19 @@
 # Stack tecnológico de SGSO
 
 Qué usa el sistema hoy, con las versiones de los lockfiles. Actualizado el
-2026-09-26, después de C-11.
+2026-11-30, con C-14 parte 1 (React 19).
 
 ## Frontend — `FRONT/`, en Vercel
 
 | Qué | Tecnología |
 |---|---|
-| Base | React 18.3.1 y TypeScript 7.0.2 (TypeScript solo verifica tipos: no compila) |
-| Build | Vite 8.3.4 (rolldown) con `@vitejs/plugin-react` 6.2, sobre Node 24 |
+| Base | React 19.3.1 y TypeScript 7.0.2 (TypeScript solo verifica tipos: no compila) |
+| Build | Vite 8.3.8 (rolldown) con `@vitejs/plugin-react` 6.3.0, sobre Node 24 |
 | Rutas | React Router 7.18.4: rutas normales en Vercel, con `#` en la demo |
-| Estilos | Tailwind CSS 4.3.3 y `tw-animate-css` |
+| Estilos | Tailwind CSS 4.3.5 y `tw-animate-css` |
 | Componentes | shadcn/ui (11 primitivos en `src/app/components/ui/`) sobre Radix UI: `checkbox`, `dialog`, `label`, `select` y `slot`; más `class-variance-authority`, `clsx` y `tailwind-merge` |
-| Íconos | `lucide-react` 0.487 |
-| Gráficos | recharts 3.10.1, con `react-is` 18.3.1 |
+| Íconos | `lucide-react` 1.77.0 |
+| Gráficos | recharts 3.11.0, con `react-is` 19.3.1 |
 | Avisos | sonner 2.0.8 |
 | Demo sin backend | simulador propio en `src/app/mock/`, activado con `VITE_MOCK=1` |
 
