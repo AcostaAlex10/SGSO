@@ -117,6 +117,19 @@ export default function Root() {
   }, []);
   const menuInerte = !esLg && !mobileOpen;
 
+  // Boton atras de Android (src/app/nativo/botonAtras.ts): si el menu lateral
+  // esta abierto, lo cierra y marca el evento como atendido. En la web nadie
+  // despacha este evento.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const alAtras = (e: Event) => {
+      e.preventDefault();
+      setMobileOpen(false);
+    };
+    document.addEventListener("sgso:atras", alAtras);
+    return () => document.removeEventListener("sgso:atras", alAtras);
+  }, [mobileOpen]);
+
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === path;
     return location.pathname.startsWith(path);
@@ -133,7 +146,12 @@ export default function Root() {
         paddingRight: "var(--area-segura-derecha)",
       }}
     >
-      <div className="print:hidden"><Toaster position="top-right" theme="dark" /></div>
+      <div className="print:hidden"><Toaster
+          position="top-right"
+          theme="dark"
+          offset={{ top: "calc(24px + var(--area-segura-arriba))", right: "calc(24px + var(--area-segura-derecha))" }}
+          mobileOffset={{ top: "calc(16px + var(--area-segura-arriba))", right: "calc(16px + var(--area-segura-derecha))" }}
+        /></div>
 
       {/* Sidebar */}
       <aside
@@ -145,7 +163,10 @@ export default function Root() {
           ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
         `}
         style={{
-          width: "220px",
+          // Bajo lg el menu es fixed y queda fuera del relleno del contenedor:
+          // con un recorte a la izquierda (horizontal) se lo suma aca.
+          width: esLg ? "220px" : "calc(220px + var(--area-segura-izquierda))",
+          paddingLeft: esLg ? undefined : "var(--area-segura-izquierda)",
           background: "var(--sidebar)",
           borderRight: "1px solid var(--sidebar-border)",
           flexShrink: 0,

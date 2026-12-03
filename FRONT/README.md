@@ -40,12 +40,18 @@ npm run android:open   # abre el proyecto en Android Studio
 ```
 
 La URL de la API se lee al compilar, de `VITE_API_URL` en `.env.android.local`
-(no se versiona; ver `.env.example`). Para probar sin backend, anteponer
-`VITE_MOCK=1` a `android:sync` o `android:apk`.
+(no se versiona; ver `.env.example`). Si falta, el build de Android se corta.
+Para probar sin backend, anteponer `VITE_MOCK=1` a `android:sync` o
+`android:apk`.
 
 **La API tiene que aceptar el origen de la aplicación.** En Android la WebView
 se presenta como `https://localhost`; si ese origen no está en `CORS_ORIGIN`
 del backend, ningún pedido pasa y el login queda en "Ingresando...".
+
+**Antes de sumar `https://localhost` a `CORS_ORIGIN`, cargar o confirmar
+`APP_URL`** (`https://sgsos.vercel.app`) en Render: el back arma los enlaces de
+los correos con `APP_URL` y, si falta, con `CORS_ORIGIN` entero, que con dos
+orígenes da un enlace roto. Detalle en `docs/OPERACION.md` §7.
 
 El ícono y el splash se generaron una vez a partir del casco de
 `public/favicon.svg`, con `npx @capacitor/assets generate --android`.
