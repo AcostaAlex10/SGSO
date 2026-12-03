@@ -117,6 +117,19 @@ export default function Root() {
   }, []);
   const menuInerte = !esLg && !mobileOpen;
 
+  // Boton atras de Android (src/app/nativo/botonAtras.ts): si el menu lateral
+  // esta abierto, lo cierra y marca el evento como atendido. En la web nadie
+  // despacha este evento.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const alAtras = (e: Event) => {
+      e.preventDefault();
+      setMobileOpen(false);
+    };
+    document.addEventListener("sgso:atras", alAtras);
+    return () => document.removeEventListener("sgso:atras", alAtras);
+  }, [mobileOpen]);
+
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === path;
     return location.pathname.startsWith(path);
@@ -125,8 +138,20 @@ export default function Root() {
   const currentPage = navItems.find(n => isActive(n.path))?.label ?? "Dashboard";
 
   return (
-    <div className="flex h-dvh overflow-hidden print:block print:h-auto print:overflow-visible" style={{ background: "var(--background)" }}>
-      <div className="print:hidden"><Toaster position="top-right" theme="dark" /></div>
+    <div
+      className="flex h-dvh overflow-hidden print:block print:h-auto print:overflow-visible"
+      style={{
+        background: "var(--background)",
+        paddingLeft: "var(--area-segura-izquierda)",
+        paddingRight: "var(--area-segura-derecha)",
+      }}
+    >
+      <div className="print:hidden"><Toaster
+          position="top-right"
+          theme="dark"
+          offset={{ top: "calc(24px + var(--area-segura-arriba))", right: "calc(24px + var(--area-segura-derecha))" }}
+          mobileOffset={{ top: "calc(16px + var(--area-segura-arriba))", right: "calc(16px + var(--area-segura-derecha))" }}
+        /></div>
 
       {/* Sidebar */}
       <aside
@@ -138,10 +163,15 @@ export default function Root() {
           ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
         `}
         style={{
-          width: "220px",
+          // Bajo lg el menu es fixed y queda fuera del relleno del contenedor:
+          // con un recorte a la izquierda (horizontal) se lo suma aca.
+          width: esLg ? "220px" : "calc(220px + var(--area-segura-izquierda))",
+          paddingLeft: esLg ? undefined : "var(--area-segura-izquierda)",
           background: "var(--sidebar)",
           borderRight: "1px solid var(--sidebar-border)",
           flexShrink: 0,
+          paddingTop: "var(--area-segura-arriba)",
+          paddingBottom: "var(--area-segura-abajo)",
         }}
       >
         {/* Logo */}
@@ -314,7 +344,8 @@ export default function Root() {
         <header
           className="flex items-center justify-between gap-2 flex-shrink-0 px-3 sm:px-6 print:hidden"
           style={{
-            height: "48px",
+            height: "calc(48px + var(--area-segura-arriba))",
+            paddingTop: "var(--area-segura-arriba)",
             background: "var(--card)",
             borderBottom: "1px solid var(--border)",
           }}
@@ -368,7 +399,11 @@ export default function Root() {
         {/* Content */}
         <main
           className="flex-1 overflow-y-auto print:overflow-visible print:!p-0 print:!bg-white"
-          style={{ padding: "24px", background: "var(--background)" }}
+          style={{
+            padding: "24px",
+            paddingBottom: "calc(24px + var(--area-segura-abajo))",
+            background: "var(--background)",
+          }}
         >
           <Outlet />
         </main>
