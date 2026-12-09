@@ -41,6 +41,17 @@ schema. Start here:
 > when ADR-001 was accepted (`docs/adr/ADR-001-stack.md`) and only exists in git
 > history.
 
+### "arranque": starting something new
+
+When Alex writes **"arranque"**, do this before writing any code:
+
+1. Restate the goal in one sentence and what "done" looks like.
+2. Research what already exists (code, `docs/`, `docs/PLAN-PRODUCTO.md`), only what the task touches, and sum it up in 5 lines.
+3. If Alex has a real example (a screen, a record, a case), ask for it. If not, carry on without it.
+4. Ask up to 7 questions in one batch, ranked by how much each answer changes the work, with options. No code until they are answered.
+
+Then propose the plan, following `docs/PROCESO.md`. Without the word, small changes go ahead as usual. The method comes from Alex's tools vault (plantilla de arranque), and on purpose it only runs when he asks for it.
+
 ### Branches
 
 `main` is the only working branch and the one that deploys (Render + Vercel).
