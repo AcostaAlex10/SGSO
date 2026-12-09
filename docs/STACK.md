@@ -1,23 +1,25 @@
 # Stack tecnológico de SGSO
 
 Qué usa el sistema hoy, con las versiones de los lockfiles. Actualizado el
-2026-11-30, con C-14 parte 1 (React 19).
+2026-12-03, con las versiones del lockfile de la rama de Android (#114).
 
 ## Frontend — `FRONT/`, en Vercel
 
 | Qué | Tecnología |
 |---|---|
 | Base | React 19.3.1 y TypeScript 7.0.2 (TypeScript solo verifica tipos: no compila) |
-| Build | Vite 8.3.8 (rolldown) con `@vitejs/plugin-react` 6.3.0, sobre Node 24 |
-| Rutas | React Router 7.18.4: rutas normales en Vercel, con `#` en la demo |
+| Build | Vite 8.4.0 (rolldown) con `@vitejs/plugin-react` 6.3.0, sobre Node 24 |
+| Rutas | React Router 7.18.7: rutas normales en Vercel, con `#` en la demo |
 | Estilos | Tailwind CSS 4.3.5 y `tw-animate-css` |
 | Componentes | shadcn/ui (11 primitivos en `src/app/components/ui/`) sobre Radix UI: `checkbox`, `dialog`, `label`, `select` y `slot`; más `class-variance-authority`, `clsx` y `tailwind-merge` |
-| Íconos | `lucide-react` 1.77.0 |
-| Gráficos | recharts 3.11.0, con `react-is` 19.3.1 |
+| Íconos | `lucide-react` 1.84.0 |
+| Gráficos | recharts 3.11.3, con `react-is` 19.3.1 |
 | Avisos | sonner 2.0.8 |
 | Demo sin backend | simulador propio en `src/app/mock/`, activado con `VITE_MOCK=1` |
+| Aplicación Android | Capacitor 8.6.2 (`@capacitor/core`, `@capacitor/android` y `@capacitor/cli`) más `@capacitor/app` 8.1.2, envolviendo el mismo build de Vite; proyecto nativo en `FRONT/android/` |
 
-Son 16 dependencias, y se usan todas. **`react-is` no lo importa ningún
+Son 19 dependencias, y se usan todas (las tres de Capacitor, solo dentro de la
+aplicación Android: la web no las descarga). **`react-is` no lo importa ningún
 archivo, pero no se borra:** lo necesita recharts, y sin él el build falla. Su
 versión tiene que ser la misma que la de `react`.
 
