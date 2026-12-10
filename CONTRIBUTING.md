@@ -33,6 +33,7 @@ rama sin entrada es una rama que nadie va a saber para qué estaba.
 | `claude/app-android-capacitor` | `main` @ `893052e` (2026-11-15) | SGSO como aplicación Android con Capacitor, envolviendo el build de `FRONT/`: proyecto nativo, safe areas, botón atrás, ícono y splash. Sin ítem del plan todavía: lo define Alex (choca con RF41 y D-28, que dicen PWA) | PR #114 (borrador) |
 | `claude/c14-react-19` | `main` @ `94e2796` (2026-11-30) | C-14 parte 1: `react`, `react-dom`, `react-is` y sus tipos a 19, con `react-router` todavía en 7 (la 8 va en un PR aparte) | PR #124 |
 | `claude/arranque` | `main` @ `9ab84aa` (2026-12-09) | La palabra "arranque" en `CLAUDE.md`: cuando Alex la escribe, Claude repite el objetivo, investiga lo que existe, pide un ejemplo real y hace las preguntas antes de programar. Sin ítem del plan: es forma de trabajo | PR #127 |
+| `claude/semgrep-ci` | `main` @ `83ecd99` (2026-12-10) | Suma Semgrep al CI: análisis estático de seguridad (patrones de inyección SQL, XSS, secretos) que PHPStan y el typecheck no miran. Solo falla en severidad ERROR. Sin ítem del plan: refuerza la seguridad del código | PR #128 |
 
 ### Reglas
 
@@ -57,6 +58,7 @@ El CI corre cuatro jobs, y los cuatro son obligatorios en el ruleset de `main`
 | Frontend (tipos + build) | que el frontend compile sin errores de tipos, y que `vercel.json` siga declarando los headers | sí |
 | Playwright (demo estática) | las cinco suites de punta a punta | sí |
 | Imagen Docker (arranque seguro) | que la API falle cerrado sin `JWT_SECRET` y no filtre detalles internos | sí |
+| Semgrep (patrones de seguridad) | análisis estático de seguridad del código (inyección SQL, XSS, secretos), solo falla en severidad ERROR | todavía no en el ruleset |
 
 La descripción del PR dice qué cambia, por qué, y cómo se verificó. Si algo no se
 pudo verificar, se dice. La plantilla
