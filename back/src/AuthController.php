@@ -35,6 +35,7 @@ final class AuthController
      * se verifica contra este hash igual: sin eso, la respuesta sale más rápido y
      * el tiempo delata qué emails tienen cuenta.
      */
+    // nosemgrep: generic.secrets.security.detected-bcrypt-hash.detected-bcrypt-hash -- hash ficticio a proposito (ver arriba), no es un secreto filtrado.
     private const HASH_FICTICIO = '$2y$10$j/7xecvBAaFbF18R2vNRYuRCkmKw.1FR7QNqT80xPEcK6Bx6QnUBS';
 
     /** Cuánto vale el enlace de recuperación que llega por correo. */

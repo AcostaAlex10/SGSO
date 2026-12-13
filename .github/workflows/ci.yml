@@ -169,6 +169,42 @@ jobs:
           node scripts/pruebas/persistencia.mjs
           node scripts/pruebas/contrato.mjs
 
+  semgrep:
+    name: Semgrep (patrones de seguridad)
+    runs-on: ubuntu-latest
+
+    # Analisis estatico orientado a SEGURIDAD: busca patrones de vulnerabilidad
+    # (inyeccion SQL, XSS, secretos en el codigo) que PHPStan y el typecheck no
+    # miran, porque esos verifican tipos, no seguridad. Complementa a composer
+    # audit y npm audit, que miran las dependencias, no el codigo propio.
+    #
+    # Solo falla en hallazgos de severidad ERROR (los mas confiables), para no
+    # bloquear PRs con falsos positivos. Las reglas se bajan del registro publico
+    # de Semgrep (p/*). Un falso positivo puntual se silencia con un comentario
+    # "nosemgrep" en la linea, explicando por que (ver el HASH_FICTICIO de
+    # AuthController.php, un hash a proposito contra ataques de temporizacion).
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar Semgrep
+        run: pip install semgrep==1.189.0
+
+      - name: Buscar patrones de vulnerabilidad en el codigo
+        run: >-
+          semgrep scan
+          --config p/php
+          --config p/javascript
+          --config p/typescript
+          --config p/react
+          --config p/security-audit
+          --config p/secrets
+          --severity ERROR --error --metrics off
+          back/src FRONT/src
+
   docker:
     name: Imagen Docker (arranque seguro)
     runs-on: ubuntu-latest
