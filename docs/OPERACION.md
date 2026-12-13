@@ -402,6 +402,32 @@ versiones menores y parches vienen agrupados y alcanza con que el CI esté en
 verde. Los de una versión mayor vienen sueltos, y antes de mergearlos hay que
 leer qué rompe, como se hizo con las actions en el PR #13.
 
+### Aplicación Android
+
+**El login de la aplicación queda en "Ingresando..." y no entra.** La WebView de
+Android se presenta con el origen `https://localhost`, y si la API no lo tiene
+en su lista blanca de CORS, el navegador descarta todas las respuestas. En el
+log del teléfono (`adb logcat`, etiqueta `Capacitor/Console`) aparece `blocked
+by CORS policy`. En el log de acceso de Render el `OPTIONS` del preflight sí
+llega (el navegador es quien descarta la respuesta). Además `api.ts` reintenta
+hasta 20 veces, cada 3 s, antes de mostrar el error: el login puede tardar
+alrededor de un minuto en fallar. Se resuelve sumando `https://localhost` a
+`CORS_ORIGIN` en Render. Al 2026-11-15 **no está cargado**: la aplicación solo
+se probó con el simulador.
+
+**Antes de tocar `CORS_ORIGIN`, cargar o confirmar `APP_URL`** en Render
+(`APP_URL=https://sgsos.vercel.app`). `AuthController.php:281` y
+`IncidenciaController.php:177` arman los enlaces de los correos con
+`getenv('APP_URL') ?: getenv('CORS_ORIGIN')`. Si `APP_URL` no está y
+`CORS_ORIGIN` pasa a ser `https://sgsos.vercel.app,https://localhost`, el correo
+de recuperación lleva `https://sgsos.vercel.app,https://localhost/restablecer?token=…`
+y "Ver la obra" queda igual de roto. Queda pendiente un PR aparte del back que
+use solo el primer valor de `CORS_ORIGIN`.
+
+**El build falla con `invalid source release: 21`.** Capacitor 8 compila con
+Java 21 y `JAVA_HOME` apunta a un JDK anterior. Sirve el JDK de Android Studio
+(su carpeta `jbr`).
+
 ### Sesión
 
 **Una cuenta tiene una sola sesión.** Entrar desde otro lado cierra la anterior.
@@ -491,3 +517,4 @@ responsable**. Hoy es Alex en todos; cuando se sume alguien al equipo, se repart
 | **R-08** | Otra cuenta de Vercel consigue un subdominio con la forma de una preview (`sgso-*-acostaalex10s-projects.vercel.app`) y `back/src/Cors.php` lo acepta. Por ejemplo, el proyecto `sgso` de un equipo con slug `evil-acostaalex10s-projects`. `vercel.app` es compartido y la documentación de Vercel no dice que ese sufijo esté reservado; no se probó, porque haría falta crear un proyecto en una cuenta ajena. Ningún patrón lo evita: una rama puede llamarse `main-evil` | Baja | **Bajo mientras no haya credenciales de navegador**: no hay cookies ni `Allow-Credentials`, y el JWT vive en `localStorage` del origen propio, así que esa página no recibe ninguna sesión. Pasar el token a cookie (A-09) lo vuelve **alto** | Ninguna alerta | Si se agregan cookies o `Allow-Credentials`, sacar el comodín antes: nombrar cada preview en `CORS_ORIGIN`, o pasar las previews a un dominio propio con Preview Deployment Suffix (plan Pro) | Alex |
 | **R-09** | Se despliega la API de D-13 (o una posterior que lea `maquinaria.consumo_esperado_por_hora`) antes de correr `back/sql/migracion-consumo-esperado.php` en Aiven | Media: Render despliega solo al mergear a `main`, y la migración la corre una persona a mano | **Alto**: sin la columna caen `GET /api/analisis` (el Tablero y las Alertas, para todos los roles), `GET /api/maquinaria`, `GET /api/maquinaria/{id}/registros`, `POST /api/maquinaria` y `PUT /api/maquinaria/{id}` | Por un usuario, o por el log de Render (`Unknown column 'consumo_esperado_por_hora'`) | Correr `php back/sql/migrar.php` con las credenciales de Aiven (aplica `0004-consumo-esperado`); es idempotente y no toca datos. Para evitarlo: **migrar primero y mergear después** (§7) | Alex |
 | **R-10** | El certificado de CA de `DB_SSL_CA` falta, no se puede leer o ya no es el de la base (por ejemplo, Aiven cambia su CA) | Media | **Alto**: ningún pedido que use la base responde, y `/api/health` da 500 | Por el monitor o un usuario, y por la referencia en el log de Render | Bajar la CA de nuevo y actualizar el Secret File; si urge, volver al despliegue anterior. No apagar la verificación | Alex |
+| **R-11** | La API acepta `https://localhost` (origen de la aplicación Android) en `CORS_ORIGIN`, y cualquier aplicación o página servida con ese origen en el teléfono o en una PC podría pedirle cosas | Baja | **Bajo mientras no haya credenciales de navegador**, como R-08: `Cors.php` no manda `Allow-Credentials` y el JWT vive en el `localStorage` de cada aplicación. **Alto si se pasa el token a cookie (A-09)**. Un `server.hostname` propio acota el origen, pero cambiarlo después de publicar borra el `localStorage` y la sesión | Ninguna alerta | Antes de cargarlo, confirmar `APP_URL` (§7, "Aplicación Android"). Si se adoptan cookies, sacar este origen primero. Decidir `appId` y `hostname` antes de publicar | Alex |

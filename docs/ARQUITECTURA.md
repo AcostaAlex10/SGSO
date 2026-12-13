@@ -133,6 +133,28 @@ Todas las rutas salvo las públicas cuelgan del layout `Root`, que exige sesión
 - Alias `@` → `FRONT/src`. Pantallas en `src/app/components/`; primitivos de
   shadcn/ui en `src/app/components/ui/`.
 - Tema oscuro con acento naranja (`--primary: #e8981e`) en `src/styles/theme.css`.
+- **Aplicación Android:** Capacitor envuelve este mismo build en una WebView
+  (`FRONT/capacitor.config.ts`, proyecto nativo en `FRONT/android/`). Lo único
+  propio de la aplicación es el botón atrás (`src/app/nativo/`, que la web no
+  descarga) y el relleno de las zonas que tapa el teléfono
+  (`--area-segura-*` en `theme.css`, que en un navegador vale 0). Su origen es
+  `https://localhost`, y la API lo tiene que aceptar en CORS. Ver
+  [FRONT/README.md](../FRONT/README.md).
+  **Diferencia de seguridad con la web:** la web recibe sus headers de
+  `FRONT/vercel.json` (A-07), pero la WebView no. Con `vite build --mode
+  android`, `FRONT/vite.config.ts` inyecta la misma política de `vercel.json`
+  como `<meta http-equiv="Content-Security-Policy">`, sin `frame-ancestors`,
+  `report-uri` ni `sandbox` (una `<meta>` los ignora) y sumando a `connect-src`
+  el origen de `VITE_API_URL`. Los demás headers (HSTS, `nosniff`, Referrer y
+  Permissions Policy) no llegan a la aplicación. La `<meta>` va al final de
+  `<head>` a propósito: Capacitor carga su puente con
+  `addDocumentStartJavaScript` y, si la WebView no lo soporta, como `<script>`
+  en línea justo después de `<head>` (`Bridge.java`, `JSInjector.java`). Una
+  política por `<meta>` solo rige lo que se procesa después, así que no lo
+  alcanza por ninguno de los dos caminos. La web y la demo web
+  no llevan la `<meta>`. El manifiesto también desactiva la copia de seguridad
+  (`allowBackup="false"` y `data_extraction_rules.xml`) para que el JWT del
+  `localStorage` no salga del teléfono.
 
 ### Módulo → código
 
