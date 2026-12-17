@@ -12,7 +12,7 @@ Cómo está construido el sistema. Qué tiene que hacer está en
 |---|---|---|---|
 | Frontend | `FRONT/` | React 19, React Router 7, Vite 8, TypeScript, Tailwind CSS 4, shadcn/ui, Recharts | Vercel |
 | API REST | `back/` | PHP 8.3 sin framework, PDO, Composer (PSR-4) | Render, contenedor Docker con Apache |
-| Base de datos | `back/sql/` | MariaDB / MySQL | Aiven, con SSL |
+| Base de datos | `back/sql/` | MariaDB / MySQL | TiDB Cloud Starter (antes Aiven), con SSL |
 | Seguridad | — | bcrypt para contraseñas, JWT (HS256) para la sesión | — |
 
 El frontend y la API viven en orígenes distintos. La API valida el `Origin` contra

@@ -33,7 +33,7 @@ versión tiene que ser la misma que la de `react`.
 
 ## Datos
 
-MariaDB/MySQL gestionada en **Aiven**, plan gratuito, con SSL.
+MySQL compatible, gestionada en **TiDB Cloud Starter** (plan gratuito, 5 GiB) desde 2026-12, con SSL. Antes estuvo en Aiven. El CI prueba contra MariaDB.
 
 ## Entornos
 

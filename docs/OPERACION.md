@@ -11,7 +11,7 @@ costaron tiempo.
 |---|---|---|---|
 | Producción — sistema | https://sgsos.vercel.app/ (la URL anterior, `ingenieria-en-software-proyecto.vercel.app`, sigue conectada) | La aplicación contra la API real | `main` |
 | Producción — API | https://ingenieria-en-software-proyecto.onrender.com/api | PHP + Apache en Docker | `main` |
-| Producción — base | Aiven | MariaDB / MySQL gestionada, con SSL | — |
+| Producción — base | TiDB Cloud Starter (desde el 2026-12, antes Aiven) | Compatible con MySQL, gestionada, con SSL, puerto 4000 | — |
 | Demo para testers | https://acostaalex10.github.io/SGSO/ | Frontend sin backend, con datos simulados. Es una versión anterior a la de `main` | `testing` |
 
 Todo lo que llega a `main` se despliega. Por eso `main` solo cambia por pull
@@ -52,7 +52,7 @@ cumple el RNF03 (ver [REQUERIMIENTOS.md](REQUERIMIENTOS.md)).
 
 | Qué | Dónde está |
 |---|---|
-| Base (Aiven), secreto de los tokens, correo (Brevo), DSN de Sentry | variables de entorno del servicio en Render |
+| Base (TiDB Cloud), secreto de los tokens, correo (Brevo), DSN de Sentry | variables de entorno del servicio en Render |
 | Cuentas del sistema | se administran desde la pantalla de Usuarios |
 | Cuenta para testers | la entrega el equipo por separado |
 
@@ -80,23 +80,30 @@ SEED_ADMIN_PASSWORD=una-clave-larga php back/sql/seed.php
 
 **`DB_SSL_CA`: el certificado que prueba que la base es la base (A-19).** Con
 `DB_SSL=true` la conexión va cifrada y además se verifica el certificado de la
-base contra la CA de Aiven. Sin `DB_SSL_CA` la API **no conecta** (falla cerrado,
+base contra una CA. Sin `DB_SSL_CA` la API **no conecta** (falla cerrado,
 no cae a una conexión sin verificar). El certificado de la CA es público, no una
 credencial; igual no se sube al repositorio.
 
-1. En la consola de Aiven: el servicio de la base → *Overview* → *CA certificate*
-   → descargar `ca.pem`.
-2. En Render: el servicio → *Environment* → *Secret Files* → crear uno con ese
-   contenido, por ejemplo `/etc/secrets/aiven-ca.pem`.
-3. En Render: variable `DB_SSL_CA=/etc/secrets/aiven-ca.pem`.
-   Al arrancar, el contenedor copia el archivo a `/usr/local/etc/sgso-db-ca.pem`,
-   porque el proceso web no puede leer `/etc/secrets`.
-4. Para correr scripts desde una PC (`migrar.php`, `seed.php`, las migraciones):
-   `DB_SSL_CA` en `back/.env` apunta a la copia local de `ca.pem`, con la ruta
-   completa y sin comillas (el cargador de `.env` las conserva). Esa copia queda fuera del repositorio.
+Desde 2026-12 la base está en **TiDB Cloud Starter**, cuyo certificado lo firma
+una CA pública (ISRG Root X1, de Let's Encrypt). Esa CA ya viene en la imagen
+`php:8.3-apache`, así que no hace falta un Secret File:
 
-Si Aiven cambia la CA del servicio (al recrearlo, o al rotarla), hay que bajar el
-certificado de nuevo y actualizar el Secret File, o la API deja de conectar.
+1. En Render: variable `DB_SSL_CA=/etc/ssl/certs/ca-certificates.crt`.
+   Al arrancar, el contenedor copia el archivo a `/usr/local/etc/sgso-db-ca.pem`
+   (`start.sh` en `back/Dockerfile`) y apunta la variable ahí.
+   La alternativa es un Secret File con `isrgrootx1.pem` y la variable
+   apuntando a él.
+2. Para correr scripts desde una PC (`migrar.php`, `seed.php`, las migraciones):
+   `DB_SSL_CA` en `back/.env` apunta a una copia local de `isrgrootx1.pem`, con
+   la ruta completa y sin comillas (el cargador de `.env` las conserva). Esa copia
+   queda fuera del repositorio.
+
+Las demás variables de la base en Render: `DB_HOST` (el host de TiDB),
+`DB_PORT=4000`, `DB_USER` (con el prefijo de TiDB, `xxxx.root`), `DB_PASSWORD`,
+`DB_NAME` y `DB_SSL=true`.
+
+Si la base vuelve a cambiar de proveedor, o el proveedor cambia de CA, hay que
+actualizar `DB_SSL_CA`, o la API deja de conectar.
 
 Las únicas contraseñas versionadas a propósito son las del modo de prueba
 (`FRONT/src/app/mock/datos.json`): son ficticias, con dominio `.test`, y no existen
@@ -245,7 +252,7 @@ base no.
 2. Si contesta 500 con una referencia, buscarla en los logs de Render o en
    Sentry: ahí está el error exacto.
 3. Si no contesta nada, mirar el estado del servicio en Render y el de la base
-   en Aiven.
+   en la consola de TiDB Cloud.
 
 ---
 
@@ -290,6 +297,36 @@ Cosas que ya costaron tiempo. Conviene leerlas antes de repetirlas.
 
 ### Base de datos
 
+**Migración de Aiven a TiDB Cloud Starter (2026-12).** Aiven avisó que el
+2026-12-21 apagaba y borraba la base gratuita. Alex la respaldó y la restauró en
+TiDB Cloud Starter:
+
+1. **Respaldo** con un cliente MySQL 8. Tiene que terminar con "Dump completed":
+   ```bash
+   mysqldump --host=HOST --port=PUERTO --user=USUARIO --password --ssl-mode=REQUIRED --single-transaction --set-gtid-purged=OFF --databases NOMBRE_BASE --result-file=sgso-respaldo-AAAA-MM-DD.sql
+   ```
+   El respaldo tiene datos reales y hashes de contraseñas: **nunca dentro de la
+   carpeta del repositorio**, que es público, y se borra cuando ya no hace falta.
+2. **Restauración** en TiDB, con el usuario con prefijo y verificando el certificado:
+   ```bash
+   mysql --comments --connect-timeout 150 -u "PREFIJO.root" -h HOST_TIDB -P 4000 --ssl-mode=VERIFY_IDENTITY --ssl-ca=RUTA/isrgrootx1.pem -p --execute="source sgso-respaldo-AAAA-MM-DD.sql"
+   ```
+3. **Comprobar** que haya **19 tablas**: las 18 de `schema.sql` más
+   `schema_migrations`, que crea `migrar.php` (B-03). Después,
+   `php back/sql/migrar.php --estado` contra TiDB tiene que decir que de la 0001
+   a la 0005 están aplicadas y que no queda nada pendiente. No toca nada.
+4. **Render:** las variables de §2 y redesplegar.
+5. **Probar en producción:**
+   - `/api/health` con `"db":"ok"`;
+   - el login;
+   - abrir una obra;
+   - una escritura que use `FOR UPDATE`, por ejemplo cargar un consumo de material.
+6. **Dejar Aiven prendido** hasta confirmar que todo anda.
+
+El esquema no usa triggers, procedures, FULLTEXT ni `CHECK`. TiDB soporta lo que
+sí se usa: `utf8mb4_unicode_ci`, `SELECT … FOR UPDATE`, `PREPARE` (migración
+0004) y `GET_LOCK` (`migrar.php`).
+
 **Todos los pedidos que usan la base dan 500 después de activar la verificación
 TLS (A-19).** El log de Render dice `DB_SSL=true requiere DB_SSL_CA`, `DB_SSL_CA
 apunta a un archivo que no existe o no se puede leer` o `DB_SSL tiene un valor no
@@ -300,7 +337,7 @@ el usuario de Apache, o `DB_SSL` está mal escrito (tiene que ser exactamente
 es el 500 con su `referencia`, y la causa se ve buscando esa referencia en *Logs*
 del servicio. Se arregla cargando o corrigiendo la variable o el archivo (ver §2)
 y redesplegando. Si el mensaje es de conexión y el certificado no valida,
-probablemente Aiven cambió la CA: bajarla de nuevo. Para no llegar acá,
+probablemente cambió la CA de la base: revisar `DB_SSL_CA` (§2). Para no llegar acá,
 **primero se carga el archivo y la variable en Render, y recién después se
 mergea**. `/api/health` también cae, porque usa la base.
 
@@ -481,13 +518,13 @@ responsable**. Hoy es Alex en todos; cuando se sume alguien al equipo, se repart
 
 | # | Riesgo | Probabilidad | Impacto | Cómo nos enteramos hoy | Qué se hace | Responsable |
 |---|---|---|---|---|---|---|
-| **R-01** | Aiven gratis apaga la base y deja de resolver en el DNS | **Alta**: pasó en octubre y en noviembre de 2026 | **Alto**: ningún pedido que use la base responde | Por un usuario, o por el log de Render (`getaddrinfo ... failed`). Con el monitor de B-04, en minutos | Encender el servicio en la consola de Aiven; si cambió el host, `DB_HOST` en Render. Verificar con `/api/health` | Alex |
+| **R-01** | El plan gratuito de la base deja de servir: se apaga, se borra o se agota la cuota. Aiven gratis apagó la base en octubre y en noviembre de 2026 y avisó que la borraba el 2026-12-21; por eso se pasó a TiDB Cloud Starter (gratis, 5 GiB) | Media: plan gratuito, sin SLA | **Alto**: ningún pedido que use la base responde | Por un usuario, o por el log de Render. Con el monitor de B-04, en minutos | Mirar el estado y el uso en la consola de TiDB Cloud; si cambió el host, `DB_HOST` en Render. Verificar con `/api/health`. Antes de cualquier cambio de plan o proveedor: respaldo con `mysqldump` | Alex |
 | **R-02** | Brevo deshabilita la clave de la API | **Media**: pasó en octubre de 2026 | **Medio**: no sale la recuperación de contraseña ni los avisos de incidencias (D-02) | El log de Render: `Mailer: no salió "…"` (A-17) | Reactivar o regenerar la clave y ponerla en `BREVO_API_KEY` en Render | Alex |
 | **R-03** | Render agota las 750 horas del workspace y suspende todo | **Media**: hay otro servicio gratuito en el workspace (`sgso-backend`) | **Alto**: producción suspendida hasta el mes siguiente | Ninguna alerta | Apagar o mover `sgso-backend` **antes** de crear el monitor de B-04 (§5; `TRASPASO.md` §3) | Alex |
-| **R-04** | Se pierden datos y no hay cómo restaurarlos | Baja | **Alto**: Aiven gratis no tiene SLA ni restaura un respaldo en una base nueva | Cuando ya pasó | B-01, atado a DEC-04: plan pago con respaldos y una restauración probada | Alex |
+| **R-04** | Se pierden datos y no hay cómo restaurarlos | Baja | **Alto**: el plan gratuito de la base no tiene SLA | Cuando ya pasó | B-01, atado a DEC-04: plan pago con respaldos y una restauración probada | Alex |
 | **R-05** | Se pierde la única cuenta de administrador | Baja | **Alto**: nadie puede gestionar usuarios | Cuando ya pasó | B-08: crear un segundo administrador (§2) | Alex |
 | **R-06** | Una credencial o un dato de Triwe entra al repositorio, que es público | Baja | **Alto**: queda visible para cualquiera (DEC-07) | Revisando el PR | Rotar la credencial en el momento: borrarla del historial no alcanza, porque ya pudo copiarse | Alex |
 | **R-07** | El simulador acepta datos que la API rechaza | **Alta**: pasó tres veces | **Medio**: la demo de los testers muestra algo que el sistema real no hace | Los testers, o una suite de Playwright | Tocar las dos validaciones juntas (§7, "Modo de prueba"); C-02 lo corta de raíz | Alex |
 | **R-08** | Otra cuenta de Vercel consigue un subdominio con la forma de una preview (`sgso-*-acostaalex10s-projects.vercel.app`) y `back/src/Cors.php` lo acepta. Por ejemplo, el proyecto `sgso` de un equipo con slug `evil-acostaalex10s-projects`. `vercel.app` es compartido y la documentación de Vercel no dice que ese sufijo esté reservado; no se probó, porque haría falta crear un proyecto en una cuenta ajena. Ningún patrón lo evita: una rama puede llamarse `main-evil` | Baja | **Bajo mientras no haya credenciales de navegador**: no hay cookies ni `Allow-Credentials`, y el JWT vive en `localStorage` del origen propio, así que esa página no recibe ninguna sesión. Pasar el token a cookie (A-09) lo vuelve **alto** | Ninguna alerta | Si se agregan cookies o `Allow-Credentials`, sacar el comodín antes: nombrar cada preview en `CORS_ORIGIN`, o pasar las previews a un dominio propio con Preview Deployment Suffix (plan Pro) | Alex |
 | **R-09** | Se despliega la API de D-13 (o una posterior que lea `maquinaria.consumo_esperado_por_hora`) antes de correr `back/sql/migracion-consumo-esperado.php` en Aiven | Media: Render despliega solo al mergear a `main`, y la migración la corre una persona a mano | **Alto**: sin la columna caen `GET /api/analisis` (el Tablero y las Alertas, para todos los roles), `GET /api/maquinaria`, `GET /api/maquinaria/{id}/registros`, `POST /api/maquinaria` y `PUT /api/maquinaria/{id}` | Por un usuario, o por el log de Render (`Unknown column 'consumo_esperado_por_hora'`) | Correr `php back/sql/migrar.php` con las credenciales de Aiven (aplica `0004-consumo-esperado`); es idempotente y no toca datos. Para evitarlo: **migrar primero y mergear después** (§7) | Alex |
-| **R-10** | El certificado de CA de `DB_SSL_CA` falta, no se puede leer o ya no es el de la base (por ejemplo, Aiven cambia su CA) | Media | **Alto**: ningún pedido que use la base responde, y `/api/health` da 500 | Por el monitor o un usuario, y por la referencia en el log de Render | Bajar la CA de nuevo y actualizar el Secret File; si urge, volver al despliegue anterior. No apagar la verificación | Alex |
+| **R-10** | El certificado de CA de `DB_SSL_CA` falta, no se puede leer o ya no es el de la base (por ejemplo, la base cambia de proveedor o de CA) | Media | **Alto**: ningún pedido que use la base responde, y `/api/health` da 500 | Por el monitor o un usuario, y por la referencia en el log de Render | Corregir `DB_SSL_CA` (§2); si urge, volver al despliegue anterior. No apagar la verificación | Alex |

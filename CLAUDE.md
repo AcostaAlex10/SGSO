@@ -33,7 +33,7 @@ schema. Start here:
 |---|---|---|---|
 | SPA | `FRONT/` | React 19 + Vite 8 + TypeScript | Vercel |
 | REST API | `back/` | PHP 8, no framework, PDO | Render (Docker, PHP + Apache) |
-| Database | `back/sql/` | MariaDB / MySQL | Aiven |
+| Database | `back/sql/` | MariaDB / MySQL | TiDB Cloud Starter (was Aiven until 2026-12) |
 
 > **Which backend to edit:** always `back/` (PHP). The course requires PHP over
 > MariaDB and that is what is deployed and consumed by the frontend. A Node

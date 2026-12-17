@@ -7,7 +7,7 @@ se perdió.** Una sesión nueva empieza leyendo esto.
 - **Actualizado:** 2026-11-30, desde la sesión local: E-02 mergeado (#123) y C-14 parte 1 (React 19) en curso (sección 3). El 2026-11-25: triaje de Dependabot #116 a #119 y nuevos C-14 y C-15. Antes, el 2026-11-21: D-07 parte 1 mergeado (#110), triaje #111 a #113 y la aplicación Android en el PR #114, en borrador. El 2026-11-03 el producto volvió
   a llamarse **SGSO** (Sistema de Gestión y Seguimiento Operativo de obras,
   DEC-01); el repositorio de GitHub también se renombró a `SGSO`
-- **Base:** `main` @ `94e2796` (2026-11-30, #123). **La base de Aiven se volvió a apagar** y se
+- **Base:** `main` @ `c438ea5` (2026-12-17). **La base de producción pasa de Aiven a TiDB Cloud Starter** (2026-12; Aiven la borraba el 2026-12-21; ver la fila de la sección 3 y `OPERACION.md` §7). Antes, la de Aiven se había apagado y se
   encendió el 2026-11-04 (riesgo R-01): `/api/health` responde
   `{"status":"ok","db":"ok"}`. **La URL de producción ahora es
   `https://sgsos.vercel.app`**; la anterior sigue conectada. **Brevo ya funciona**: Alex
@@ -112,6 +112,7 @@ Programador**. Para no pisarse:
 
 | Ítem | Sesión | Estado | Pendiente |
 |---|---|---|---|
+| Base de producción: Aiven → TiDB Cloud Starter | Alex, con la sesión en la nube | Aiven apaga y borra la base gratuita el 2026-12-21. Alex respalda con `mysqldump` y restaura en TiDB Cloud Starter (gratis, 5 GiB, puerto 4000, usuario con prefijo). Docs en el PR #129, **sin mergear hasta que Alex confirme que la migración anduvo** | Respaldo, restauración y variables de Render (Alex). Comprobar: 19 tablas, `migrar.php --estado` sin pendientes, `/api/health`, login, abrir una obra, cargar un consumo. Después, mergear el #129 y apagar Aiven |
 | D-07 parte 1 (RNF01, celular) | Nube | **Mergeado** en el #110 el 2026-11-14 (`893052e`): guion `movil.mjs` (212 comprobaciones, a mano) y arreglos; revisado por un agente distinto y con los hallazgos arreglados. Tablas anchas con scroll dentro de la tarjeta (decidido por Alex) | Teléfono real (PDF de D-06, cámara en Documentación, teclado con coma); RNF02 con una persona; decidir botones de 44 px en toda la app, texto chico del sidebar y restos de marca; sumar `movil.mjs` y `exportar.mjs` al CI (workflow) |
 | D-06 (RF37, resúmenes CSV y PDF) | Nube | **Mergeado** en el #108 el 2026-11-14, revisado por un agente distinto y con los hallazgos arreglados | Sumar `node scripts/pruebas/exportar.mjs` al CI (toca el workflow, pide a Alex); probar el PDF en el celular (D-07) |
 | B-03 (PR #99, migraciones versionadas) | Local | **Mergeado** el 2026-11-06 (`f39030d`); migraciones corridas en Aiven el 2026-11-07, sin cambios; el #23 se cerró | Decisión de Alex: si `migrar.php` se corre solo en el arranque de Render. La rama vieja `claude/migraciones-versionadas` se borró el 2026-11-25, con el visto bueno de Alex |
@@ -539,7 +540,8 @@ Cada una de estas hizo perder al menos media hora. Están acá para no repetirla
 38. **Dos agentes que comparten `C:/tmp/sgso` y el `http-server` del puerto 8123 se
     pisan las corridas de Playwright.** Uno por vez, o carpetas y puertos
     distintos.
-39. **Si Render loguea `getaddrinfo for ...aivencloud.com failed: Name or service
+39. **(Hasta 2026-12, con Aiven; desde entonces la base está en TiDB Cloud.)**
+    **Si Render loguea `getaddrinfo for ...aivencloud.com failed: Name or service
     not known`, la base no está.** El servicio gratuito de Aiven se apagó: se
     enciende desde la consola de Aiven. Si al volver cambió el host, se actualiza
     `DB_HOST` en Render → Environment. Después, `/api/health` tiene que dar
