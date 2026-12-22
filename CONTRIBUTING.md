@@ -34,7 +34,7 @@ rama sin entrada es una rama que nadie va a saber para qué estaba.
 | `claude/c14-react-19` | `main` @ `94e2796` (2026-11-30) | C-14 parte 1: `react`, `react-dom`, `react-is` y sus tipos a 19, con `react-router` todavía en 7 (la 8 va en un PR aparte) | PR #124 |
 | `claude/arranque` | `main` @ `9ab84aa` (2026-12-09) | La palabra "arranque" en `CLAUDE.md`: cuando Alex la escribe, Claude repite el objetivo, investiga lo que existe, pide un ejemplo real y hace las preguntas antes de programar. Sin ítem del plan: es forma de trabajo | PR #127 |
 | `claude/semgrep-ci` | `main` @ `83ecd99` (2026-12-10) | Suma Semgrep al CI: análisis estático de seguridad (patrones de inyección SQL, XSS, secretos) que PHPStan y el typecheck no miran. Solo falla en severidad ERROR. Sin ítem del plan: refuerza la seguridad del código | PR #128 |
-| `claude/docs-cambios-stack` | `main` @ `c438ea5` (2026-12-21) | `docs/CAMBIOS-STACK.md`: resumen para el equipo de los cambios de stack, y versiones al día en `STACK.md`. La línea de la base en `STACK.md` la cambia el #129 | Sin PR todavía |
+| `claude/docs-cambios-stack` | `main` @ `c438ea5` (2026-12-21) | `docs/CAMBIOS-STACK.md`: resumen para el equipo de los cambios de stack, y versiones al día en `STACK.md`. La línea de la base en `STACK.md` la cambia el #129 | PR #131 |
 
 ### Reglas
 
