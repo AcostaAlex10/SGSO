@@ -1,19 +1,19 @@
 # Stack tecnológico de SGSO
 
 Qué usa el sistema hoy, con las versiones de los lockfiles. Actualizado el
-2026-11-30, con C-14 parte 1 (React 19).
+2026-12-21. Qué cambió y por qué: [CAMBIOS-STACK.md](CAMBIOS-STACK.md).
 
 ## Frontend — `FRONT/`, en Vercel
 
 | Qué | Tecnología |
 |---|---|
 | Base | React 19.3.1 y TypeScript 7.0.2 (TypeScript solo verifica tipos: no compila) |
-| Build | Vite 8.3.8 (rolldown) con `@vitejs/plugin-react` 6.3.0, sobre Node 24 |
-| Rutas | React Router 7.18.4: rutas normales en Vercel, con `#` en la demo |
+| Build | Vite 8.4.0 (rolldown) con `@vitejs/plugin-react` 6.3.0, sobre Node 24 |
+| Rutas | React Router 7.18.7: rutas normales en Vercel, con `#` en la demo |
 | Estilos | Tailwind CSS 4.3.5 y `tw-animate-css` |
 | Componentes | shadcn/ui (11 primitivos en `src/app/components/ui/`) sobre Radix UI: `checkbox`, `dialog`, `label`, `select` y `slot`; más `class-variance-authority`, `clsx` y `tailwind-merge` |
-| Íconos | `lucide-react` 1.77.0 |
-| Gráficos | recharts 3.11.0, con `react-is` 19.3.1 |
+| Íconos | `lucide-react` 1.84.0 |
+| Gráficos | recharts 3.11.3, con `react-is` 19.3.1 |
 | Avisos | sonner 2.0.8 |
 | Demo sin backend | simulador propio en `src/app/mock/`, activado con `VITE_MOCK=1` |
 
@@ -47,8 +47,9 @@ MariaDB/MySQL gestionada en **Aiven**, plan gratuito, con SSL.
 | Qué | Herramienta |
 |---|---|
 | CI | GitHub Actions, con 4 chequeos obligatorios para mergear a `main` |
-| Backend | PHPStan 2.2.14 (nivel 5) y PHPUnit 11.5.56, con pruebas de integración contra MariaDB 11 |
+| Backend | PHPStan 2.3.7 (nivel 5) y PHPUnit 11.5.56, con pruebas de integración contra MariaDB 11 |
 | Frontend | chequeo de tipos, build, `npm audit` y los headers de `vercel.json` |
+| Seguridad del código | Semgrep, en el CI: falla solo con severidad ERROR |
 | De punta a punta | Playwright: 5 suites sobre la demo |
 | Imagen | build de Docker, más un arranque sin secreto y otro con la base caída |
 | Dependencias | Dependabot: npm y Composer cada semana, actions cada mes |
